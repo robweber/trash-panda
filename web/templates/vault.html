@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block header %}
+<link rel="stylesheet" href="/static/css/documentation.css" />
+<script src="/static/js/documentation.js"></script>
+<script type="text/javascript">
+var copier = new DocumentationCopy();
+</script>
+{% endblock %}
+{% block content %}
+<div class="container">
+  {% if vault_status() == 'enabled' %}
+  <form method="POST" action="/dashboard/vault">
+    <div class="row align-items-center">
+      <div class="col-md-3 offset-lg-1">
+        <p>Enter vault password to unlock:</p>
+      </div>
+      <div class="col-md-4">
+        <input type="password" class="form-control" id="vault-password" name="vault_password"/>
+      </div>
+      <div class="col-sm-12 col-md-2 mt-2 mt-md-0">
+        <button type="submit" class="btn btn-primary btn-block">Unlock</button>
+      </div>
+    </div>
+  </form>
+  {% elif vault_status() == 'unlocked' %}
+  <div class="mb-2 pt-1" align="right">
+    <a href="/dashboard/lock_vault" class="btn btn-primary">Lock Vault</a>
+  </div>
+  <table class="table table-striped" id="vault-table">
+    <thead class="thead-dark">
+      <tr>
+        <th class="hide-md">Group</th>
+        <th>Name</th>
+        <th>Username</th>
+        <th>Password</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in vault_entries %}
+      <tr>
+        <td class="hide-md"><p>{{ e.group.path | join("\\") }}</p></td>
+        <td>
+          <div class="row">
+            <div class="col-sm-12">
+              <p>{{ e.title }}</p>
+            </div>
+            <div class="col-sm-12 text-left">
+              {% for t in e.tags: %}
+              {% if slugify(t) in hosts %}
+              <a href="/dashboard/status/host/{{ slugify(t) }}" class="mt-0 p-1 badge rounded-pill tp-bg-gray">{{ t }}</a>
+              {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        </td>
+        <td><p><code>{{ e.username }}</code></p></td>
+        <td><p><code>{{ e.password }}</code></p></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}
+{% block onload_scripts %}
+copier.prepare();
+$('#vault-password').focus();
+{% endblock %}

@@ -22,6 +22,11 @@ class FileContents(BaseModel):
     contents: str = Field(description="string contents of the file to write")
 
 
+class VaultFileLoad(BaseModel):
+    password: str = Field(description="password to unlock the KeePass file")
+    group_name: str = Field(description="Group to filter by", default=None)
+
+
 def api_app(config_file, config_yaml, history):
 
     app = FastAPI(

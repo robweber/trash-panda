@@ -3,12 +3,14 @@ cerberus
 chump
 configargparse
 Flask
+Flask-Session
 markdown
 natsort
 pythonping
 python-slugify
 redis
 requests
+pykeepass
 pyyaml
 Jinja2
 starlette

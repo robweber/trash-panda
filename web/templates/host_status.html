@@ -101,15 +101,27 @@ function load_status(){
       //create a column for the links (if any)
       link1 = "";
 
+      // check if vault pass entry exists
+      anchor_text = '#vault-entry-' + slugify(s.name)
+      if($(anchor_text).length){
+        // create a link to copy the password
+        link1 = $('<a>');
+        link1.attr('class', 'mdi mdi-lock-open icon-sm icon-inline');
+        link1.attr('href', '#');
+        link1.attr('onClick', "return copier.copyTextLink(this, '#vault-entry-" + slugify(s.name) + "')");
+        col_size = 6;
+      }
+
       // check if anchor for documentation exists
+      link2 = '';
       anchor_text = "#" + slugify(s.name);
       if($(anchor_text).length){
 
         // create documentation anchor link
-        link1 = $('<a>');
-        link1.attr('class', 'mdi mdi-book-outline icon-sm icon-inline');
-        link1.attr('href', anchor_text);
-        link1.on('click', function(event) {
+        link2 = $('<a>');
+        link2.attr('class', 'mdi mdi-book-outline icon-sm icon-inline');
+        link2.attr('href', anchor_text);
+        link2.on('click', function(event) {
             // Prevent default instant page jump
             event.preventDefault();
 
@@ -133,22 +145,22 @@ function load_status(){
         col_size = 6;
       }
 
-      link2 = '';
+      link3 = '';
       if(s.hasOwnProperty('service_url'))
       {
-        link2 = $('<a>');
-        link2.attr('href', s.service_url);
-        link2.attr('target', "_blank");
-        link2.attr('class', 'mdi mdi-launch icon-sm icon-inline');
+        link3 = $('<a>');
+        link3.attr('href', s.service_url);
+        link3.attr('target', "_blank");
+        link3.attr('class', 'mdi mdi-launch icon-sm icon-inline');
         col_size = 6;
       }
 
-      link3 = '';
+      link4 = '';
       if(s.hasOwnProperty('perf_data'))
       {
-        link3 = $('<a>');
-        link3.attr('href', '/dashboard/perf_data/' + s.id);
-        link3.attr('class', 'mdi mdi-chart-areaspline-variant icon-sm icon-inline');
+        link4 = $('<a>');
+        link4.attr('href', '/dashboard/perf_data/' + s.id);
+        link4.attr('class', 'mdi mdi-chart-areaspline-variant icon-sm icon-inline');
         col_size = 6;
       }
 
@@ -160,7 +172,7 @@ function load_status(){
       //if links exist add those as well
       if(col_size != 12)
       {
-        col2 = $('<div>').append(link1).append(link2).append(link3);
+        col2 = $('<div>').append(link1).append(link2).append(link3).append(link4);
         col2.attr('class', 'pl-0 col-6 text-right');
         row1.append(col2);
       }
@@ -193,7 +205,6 @@ function load_status(){
     countdown.reset_countdown();
 
   }});
-
 }
 
 </script>
@@ -257,6 +268,11 @@ function load_status(){
     <li class="nav-item">
       <a class="nav-link" id="documentation-tab" data-toggle="tab" href="#documentation" role="tab">Documentation</a>
     </li>
+    {% if vault_status() != 'disabled' %}
+    <li class="nav-item">
+      <a class="nav-link" id="vault-tab" data-toggle="tab" href="#vault" role="tab">Vault</a>
+    </li>
+    {% endif %}
   </ul>
   <div class="tab-content" id="host-content">
     <div class="tab-pane show active" id="services">
@@ -288,6 +304,49 @@ function load_status(){
       <p align="center">No documentation. Create the file <b>{{ host['id'] }}.md</b> to create some.</p>
       {% endif %}
     </div>
+    {% if vault_status() != 'disabled' %}
+    <div class="tab-pane mt-3" id="vault">
+      {% if vault_entries | length > 0 %}
+      <table class="table table-striped" id="vault-table">
+        <thead class="thead-dark">
+          <tr>
+            <th class="hide-md">Group</th>
+            <th>Name</th>
+            <th>Username</th>
+            <th>Password</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in vault_entries %}
+          <tr>
+            <td class="hide-md"><p>{{ e.group.name }}</p></td>
+            <td><p>{{ e.title }}</p></td>
+            <td><p><code>{{ e.username }}</code></p></td>
+            <td><p><code id="vault-entry-{{ slugify(e.title) }}">{{ e.password }}</code></p></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% elif vault_status() == 'unlocked' %}
+      <p align="center">No vault entries found for this host specifically. <a href="/dashboard/vault">View the Vault</a> to see all entries.</p>
+      {% else %}
+      <form method="POST" action="/dashboard/vault">
+        <input type="hidden" name="redirect_url" value="{{ host['id'] }}"/>
+        <div class="row align-items-center">
+          <div class="col-md-3 offset-lg-1">
+            <p>Enter vault password to unlock:</p>
+          </div>
+          <div class="col-md-4">
+            <input type="password" class="form-control" id="vault-password" name="vault_password"/>
+          </div>
+          <div class="col-sm-12 col-md-2 mt-2 mt-md-0">
+            <button type="submit" class="btn btn-primary btn-block">Unlock</button>
+          </div>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}
