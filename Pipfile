@@ -1,0 +1,27 @@
+[[source]]
+name = "pypi"
+url = "https://pypi.org/simple"
+verify_ssl = true
+
+[packages]
+cerberus = "*"
+chump = "*"
+configargparse = "*"
+flask = "*"
+flask-session = "*"
+markdown = "*"
+natsort = "*"
+pythonping = "*"
+python-slugify = "*"
+redis = "*"
+requests = "*"
+pykeepass = "*"
+pyyaml = "*"
+jinja2 = "*"
+starlette = "*"
+uvicorn = "*"
+fastapi = {extras = ["standard"], version = "*"}
+pydantic = "*"
+
+[dev-packages]
+flake8 = "*"

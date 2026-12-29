@@ -4,7 +4,7 @@ Instructions to install the system with all required libraries and binary files.
 
 ### Initial OS setup and Python library install
 
-This commands will setup the operating system and install the Python virtual environment. If installing the [trash-panda-scripts](https://github.com/robweber/trash-panda-scripts) repository please note you'll also need to install any dependencies needed for those scripts to work separately.
+These commands install the system packages and create the Python virtual environment. If installing the [trash-panda-scripts](https://github.com/robweber/trash-panda-scripts) repository please note you'll also need to install any dependencies needed for those scripts to work separately.
 
 ```
 cd ~
@@ -16,7 +16,7 @@ echo "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://pack
 sudo apt-get update
 
 # install default packages we'll need
-sudo apt-get install apt-transport-https gnupg git nagios-nrpe-plugin nagios-plugins nagios-plugins-basic nagios-plugins-standard python3 python3-lxml python3-pip wget
+sudo apt-get install apt-transport-https gnupg git nagios-nrpe-plugin nagios-plugins nagios-plugins-basic nagios-plugins-standard python3 python3-lxml python3-pip pipx wget
 
 # clone repo
 git clone https://github.com/robweber/trash-panda.git
@@ -28,21 +28,28 @@ git clone https://github.com/robweber/trash-panda-scripts.git
 cd trash-panda
 PROJECT_DIR=$(pwd)
 
-# install python deps
-sudo -H pip3 install -r install/requirements.txt
+# Install the locked dependencies into the .venv used by the service
+PIPENV_VENV_IN_PROJECT=1 pipx run pipenv sync
+.venv/bin/python3 trash-panda.py -h
 ```
 
-Next, create the Python virtual environment and install the required Python libraries
+Run the sync command again after pulling changes to `Pipfile.lock`. If you
+already have a project `.venv`, Pipenv reuses it. The service and watchdog
+can still use `.venv/bin/python3` directly. No system-wide pip install is needed.
 
+### Development dependencies
+
+To include Flake8, run the following from the project root.
+
+```sh
+PIPENV_VENV_IN_PROJECT=1 pipx run pipenv sync --dev
+.venv/bin/flake8 modules trash-panda.py watchdog.py
 ```
 
-python3 -m venv .venv
-
-source .venv/bin/activate
-
-pip3 install -r install/requirements.txt
-
-```
+When changing a direct dependency, update `Pipfile`, run `pipx run pipenv lock`
+and commit the updated `Pipfile.lock` alongside it. Keep the corresponding
+`install/requirements*.txt` list in sync for existing pip users. The `asyncio`
+module comes with Python and does not need a separate Pipenv package.
 
 ### Running the program
 
